@@ -86,15 +86,17 @@ async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqR
   // returns 400 Bad Request, which would fail EVERY message. So only include it
   // for reasoning models. We use "default" (reasoning ON) for higher-quality
   // replies; the <think> block it emits is stripped below before JSON parsing.
-  // NOTE: reasoning consumes tokens, so the budget must be large enough to fit
-  // BOTH the thinking and the JSON answer — otherwise the reply comes back empty
-  // (which would trigger the client's canned fallback). Hence 4096, not 1024.
+  // IMPORTANT (rate limits): Groq counts input tokens + max_completion_tokens
+  // (the RESERVATION, not the actual output) against the per-minute TPM cap.
+  // qwen/qwen3-32b free tier = 6000 TPM, so a large budget here gets you 429'd
+  // after ~1 message. Replies are short and json_object keeps output compact,
+  // so 1024 is plenty and keeps each request well under the cap.
   const isReasoningModel = /qwen|deepseek|gpt-oss|r1/i.test(GROQ_MODEL);
   const body: Record<string, unknown> = {
     model: GROQ_MODEL,
     messages,
     temperature: 0.6,
-    max_completion_tokens: 4096,
+    max_completion_tokens: 1024,
     top_p: 0.95,
     response_format: { type: 'json_object' },
     stream: false,
