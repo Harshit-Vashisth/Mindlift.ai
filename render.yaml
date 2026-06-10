@@ -1,0 +1,45 @@
+# Render Blueprint for the MindLift web app (Mindlift/ subfolder).
+# Deploy: Render dashboard -> New + -> Blueprint -> pick this repo.
+# Render reads this file, creates the service, and prompts you for the
+# secret values (the ones marked `sync: false`). Secrets are NEVER stored
+# in the repo — you paste them into the Render dashboard once.
+services:
+  - type: web
+    name: mindlift
+    runtime: node
+    rootDir: Mindlift          # the app lives in the Mindlift/ subfolder
+    plan: free
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    autoDeploy: true           # re-deploy on every push to main
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # --- Database -----------------------------------------------------
+      # Set DATABASE_URL to your Neon Postgres connection string in the
+      # dashboard. OR, for a quick demo with no DB (data resets on restart),
+      # delete DATABASE_URL and instead add  USE_MEM_STORAGE = true.
+      - key: DATABASE_URL
+        sync: false
+
+      # --- AI ----------------------------------------------------------
+      - key: GROQ_API_KEY        # required (fallback companion + scoring)
+        sync: false
+      - key: GROQ_MODEL
+        value: qwen/qwen3-32b
+      - key: MINDLIFT_BACKEND_URL # your Colab trycloudflare URL (main model)
+        sync: false
+      - key: MINDLIFT_API_TOKEN   # bearer token the Colab server was started with
+        sync: false
+      - key: AI_CHAT_TOKEN_COST
+        value: "1"
+
+      # --- Optional features (leave unset to disable) ------------------
+      - key: STRIPE_SECRET_KEY     # token purchases
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY        # meeting-confirmation emails
+        sync: false

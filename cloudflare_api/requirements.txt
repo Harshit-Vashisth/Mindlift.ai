@@ -1,0 +1,16 @@
+# MindLift Cloudflare API — pipeline servers
+fastapi
+uvicorn[standard]
+pydantic>=2.0.0
+requests
+nest_asyncio
+
+# Model serving
+torch>=2.0.0
+transformers>=4.35.0
+peft>=0.7.0
+accelerate>=0.25.0
+sentencepiece
+
+# Optional empathy rewriter fallback
+google-generativeai

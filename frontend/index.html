@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MindLift — Chat</title>
+<style>
+  :root { --bg:#0f1221; --panel:#181b2e; --user:#2b6cb0; --bot:#26314d; --accent:#7c5cff; --txt:#e8eaf2; --muted:#9aa0b5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+         background:var(--bg); color:var(--txt); height:100vh; display:flex; flex-direction:column; }
+  header { padding:14px 18px; background:var(--panel); border-bottom:1px solid #2a2f49;
+           display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  header .badge { font-size:12px; color:var(--muted); }
+  .config { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .config input { background:#0d0f1c; border:1px solid #2a2f49; color:var(--txt);
+                  padding:6px 8px; border-radius:6px; font-size:12px; }
+  #url { width:340px; } #token { width:230px; }
+  #status { font-size:12px; }
+  #chat { flex:1; overflow-y:auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .msg { max-width:760px; padding:12px 16px; border-radius:14px; line-height:1.5; white-space:pre-wrap; }
+  .user { align-self:flex-end; background:var(--user); border-bottom-right-radius:4px; }
+  .bot  { align-self:flex-start; background:var(--bot); border-bottom-left-radius:4px; }
+  .meta { font-size:11px; color:var(--muted); margin-top:6px; }
+  .typing { align-self:flex-start; color:var(--muted); font-style:italic; }
+  footer { padding:14px 18px; background:var(--panel); border-top:1px solid #2a2f49; display:flex; gap:10px; }
+  #input { flex:1; resize:none; background:#0d0f1c; border:1px solid #2a2f49; color:var(--txt);
+           padding:12px; border-radius:10px; font-size:15px; font-family:inherit; }
+  #send { background:var(--accent); color:#fff; border:none; padding:0 22px; border-radius:10px;
+          font-size:15px; cursor:pointer; }
+  #send:disabled { opacity:.5; cursor:not-allowed; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🧠 MindLift</h1>
+    <span class="badge">empathetic mental-health chat</span>
+    <div class="config">
+      <input id="url"   placeholder="Backend URL"   />
+      <input id="token" placeholder="API token" />
+      <span id="session" class="badge">Session 1/12</span>
+      <span id="tokens" class="badge">— tokens</span>
+      <span id="status">●</span>
+    </div>
+  </header>
+
+  <div id="chat"></div>
+
+  <footer>
+    <textarea id="input" rows="1" placeholder="Type how you're feeling…  (Enter to send, Shift+Enter for newline)"></textarea>
+    <button id="send">Send</button>
+  </footer>
+
+<script>
+  // ---- CONFIG (edit here or in the header fields) -------------------------
+  const DEFAULT_URL   = "https://cbc0b00e817e01.lhr.life";
+  const DEFAULT_TOKEN = "";
+
+  const $ = (id) => document.getElementById(id);
+  const chat = $("chat"), input = $("input"), send = $("send"), statusEl = $("status");
+  $("url").value = localStorage.getItem("ml_url") || DEFAULT_URL;
+  $("token").value = localStorage.getItem("ml_token") || DEFAULT_TOKEN;
+  $("url").oninput = () => localStorage.setItem("ml_url", $("url").value.trim());
+  $("token").oninput = () => localStorage.setItem("ml_token", $("token").value.trim());
+
+  // Stable per-browser user id so the backend can track this user's token balance.
+  let userId = localStorage.getItem("ml_user_id");
+  if (!userId) { userId = "u-" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+                 localStorage.setItem("ml_user_id", userId); }
+  // Which of the 12 CBT sessions/days the user is on (1-12).
+  let sessionNumber = parseInt(localStorage.getItem("ml_session") || "1", 10);
+  $("session").textContent = "Session " + sessionNumber + "/12";
+
+  function setTokens(n) {
+    $("tokens").textContent = (n === null || n === undefined) ? "— tokens" : n + " tokens";
+    $("tokens").style.color = (n !== null && n <= 5) ? "#f87171" : "";
+  }
+
+  let history = [];   // [{role, content}]
+
+  function addMsg(text, who, meta) {
+    const div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    if (meta) { const m = document.createElement("div"); m.className = "meta"; m.textContent = meta; div.appendChild(m); }
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    const url = $("url").value.trim().replace(/\/$/, "");
+    const token = $("token").value.trim();
+
+    addMsg(text, "user");
+    input.value = ""; input.style.height = "auto";
+    send.disabled = true;
+    const typing = addMsg("MindLift is thinking… (first reply can take a while)", "typing");
+
+    try {
+      const res = await fetch(url + "/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ user_message: text, history: history,
+                               user_id: userId, session_number: sessionNumber })
+      });
+      typing.remove();
+      if (res.status === 402) {
+        setTokens(0);
+        addMsg("🪙 You're out of chat tokens for now. Each message uses 1 token — refill to keep going.", "bot");
+        return;
+      }
+      if (!res.ok) {
+        const t = await res.text();
+        addMsg("⚠️ Error " + res.status + ": " + t, "bot");
+        return;
+      }
+      const data = (await res.json()).data;
+      const sev = data.depression_score?.severity ?? "—";
+      const pos = data.is_positive ? "positive" : "negative";
+      const rw = data.empathy?.rewrites ?? 0;
+      if (data.tokens_remaining !== undefined) setTokens(data.tokens_remaining);
+      if (data.cbt?.session_number) { $("session").textContent = "Session " + data.cbt.session_number + "/12"; }
+      const phase = data.cbt?.phase ? " · " + data.cbt.phase : "";
+      addMsg(data.reply, "bot", `severity: ${sev} · ${pos} · empathy rewrites: ${rw}${phase}`);
+      history.push({ role: "user", content: text });
+      history.push({ role: "assistant", content: data.reply });
+    } catch (e) {
+      typing.remove();
+      addMsg("⚠️ Network error: " + e.message + "\n(Check the Backend URL — the tunnel URL changes when it reconnects.)", "bot");
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  send.onclick = sendMessage;
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; });
+
+  // health ping
+  async function ping() {
+    const url = $("url").value.trim().replace(/\/$/, ""); const token = $("token").value.trim();
+    try {
+      const r = await fetch(url + "/api/health", { headers: { "Authorization": "Bearer " + token } });
+      statusEl.textContent = r.ok ? "● online" : "● " + r.status;
+      statusEl.style.color = r.ok ? "#4ade80" : "#f87171";
+    } catch { statusEl.textContent = "● offline"; statusEl.style.color = "#f87171"; }
+  }
+
+  // Pull the user's current token balance for the badge.
+  async function refreshTokens() {
+    const url = $("url").value.trim().replace(/\/$/, ""); const token = $("token").value.trim();
+    try {
+      const r = await fetch(url + "/api/tokens?user_id=" + encodeURIComponent(userId),
+                            { headers: { "Authorization": "Bearer " + token } });
+      if (r.ok) setTokens((await r.json()).tokens_remaining);
+    } catch { /* leave badge as-is */ }
+  }
+
+  ping(); refreshTokens(); setInterval(ping, 15000);
+
+  addMsg("Hi, I'm MindLift. I'm here to listen. How have you been feeling lately?", "bot");
+</script>
+</body>
+</html>

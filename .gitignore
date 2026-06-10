@@ -1,0 +1,27 @@
+# Secrets — never commit real keys
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Models / large artifacts
+*.zip
+models/
+detect/
+empathy/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

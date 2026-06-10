@@ -1,0 +1,20 @@
+{
+  "success": true,
+  "issueid": 1,
+  "bearertoken": "ywDJaPbZoKKCUmL4cQzyz98ly7U78Jmw",
+  "nextquestions": [
+    {
+      "questionid": 1,
+      "question": "Why are you interested in this position?"
+    },
+    {
+      "questionid": 2,
+      "question": "What relevant experience do you have?"
+    },
+    {
+      "questionid": 3,
+      "question": "What are your career goals for the next 2-3 years?"
+    }
+  ],
+  "instructions": "Please answer the following screening questions..."
+}
