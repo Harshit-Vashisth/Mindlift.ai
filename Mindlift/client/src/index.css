@@ -1,0 +1,342 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 0.75rem;
+}
+
+.light {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222, 84%, 5%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(222, 84%, 5%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(222, 84%, 5%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(210, 40%, 98%);
+  --secondary-foreground: hsl(222, 84%, 5%);
+  --muted: hsl(210, 40%, 98%);
+  --muted-foreground: hsl(215, 20%, 35%);
+  --accent: hsl(210, 40%, 98%);
+  --accent-foreground: hsl(222, 84%, 5%);
+  --destructive: hsl(356.3, 90.6%, 54.3%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(214, 32%, 91%);
+  --input: hsl(214, 32%, 91%);
+  --ring: hsl(217, 91%, 60%);
+  --chart-1: hsl(217, 91%, 60%);
+  --chart-2: hsl(159.8, 100%, 36.1%);
+  --chart-3: hsl(42, 92.8%, 56.3%);
+  --chart-4: hsl(147.1, 78.5%, 41.9%);
+  --chart-5: hsl(341.5, 75.2%, 51%);
+  --sidebar: hsl(0, 0%, 100%);
+  --sidebar-foreground: hsl(222, 84%, 5%);
+  --sidebar-primary: hsl(217, 91%, 60%);
+  --sidebar-primary-foreground: hsl(0, 0%, 100%);
+  --sidebar-accent: hsl(210, 40%, 98%);
+  --sidebar-accent-foreground: hsl(222, 84%, 5%);
+  --sidebar-border: hsl(214, 32%, 91%);
+  --sidebar-ring: hsl(217, 91%, 60%);
+}
+
+.dark {
+  --background: hsl(222, 84%, 5%);
+  --foreground: hsl(210, 40%, 98%);
+  --card: hsl(222, 84%, 8%);
+  --card-foreground: hsl(210, 40%, 98%);
+  --popover: hsl(222, 84%, 8%);
+  --popover-foreground: hsl(210, 40%, 98%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(222, 84%, 5%);
+  --secondary: hsl(217, 32%, 17%);
+  --secondary-foreground: hsl(210, 40%, 98%);
+  --muted: hsl(217, 32%, 17%);
+  --muted-foreground: hsl(215, 20%, 65%);
+  --accent: hsl(217, 32%, 17%);
+  --accent-foreground: hsl(210, 40%, 98%);
+  --destructive: hsl(356.3, 90.6%, 54.3%);
+  --destructive-foreground: hsl(0, 0%, 100%);
+  --border: hsl(217, 32%, 17%);
+  --input: hsl(217, 32%, 17%);
+  --ring: hsl(217, 91%, 60%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  
+  /* Responsive typography improvements */
+  h1 {
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold;
+  }
+  
+  h2 {
+    @apply text-xl md:text-2xl lg:text-3xl font-semibold;
+  }
+  
+  h3 {
+    @apply text-lg md:text-xl lg:text-2xl font-medium;
+  }
+  
+  /* Better button touch targets for mobile */
+  button {
+    @apply min-h-[44px] md:min-h-[40px];
+  }
+  
+  /* Improved input touch targets */
+  input, textarea {
+    @apply min-h-[44px] md:min-h-[40px];
+  }
+}
+
+.legal-bg {
+  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><g opacity="0.03" stroke="currentColor" stroke-width="0.5"><path d="M30 20h40v60H30z"/><circle cx="50" cy="30" r="5"/><path d="M45 40h10M40 50h20M45 60h10"/></g></svg>');
+  background-repeat: repeat;
+  background-size: 100px 100px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .ai-bubble {
+  background: linear-gradient(135deg, 
+    hsl(222, 84%, 8%) 0%, 
+    hsl(217, 32%, 15%) 30%, 
+    hsl(220, 40%, 18%) 70%, 
+    hsl(215, 35%, 12%) 100%
+  );
+  border: 1px solid hsl(217, 32%, 25%);
+  box-shadow: 
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    0 1px 3px rgba(59, 130, 246, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.light .ai-bubble {
+  background: linear-gradient(135deg, 
+    hsl(0, 0%, 98%) 0%, 
+    hsl(210, 40%, 96%) 30%, 
+    hsl(214, 32%, 94%) 70%, 
+    hsl(210, 40%, 97%) 100%
+  );
+  border: 1px solid hsl(214, 32%, 85%);
+  box-shadow: 
+    0 4px 12px rgba(0, 0, 0, 0.05),
+    0 1px 3px rgba(59, 130, 246, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.user-message {
+  background: linear-gradient(135deg, 
+    #3B82F6 0%, 
+    #2563EB 25%, 
+    #1D4ED8 50%, 
+    #1E40AF 75%, 
+    #1E3A8A 100%
+  );
+  border: 1px solid rgba(59, 130, 246, 0.3);
+  box-shadow: 
+    0 3px 8px rgba(59, 130, 246, 0.25),
+    0 1px 3px rgba(37, 99, 235, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.upload-menu {
+  background: var(--card);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+}
+
+.searching-dots::after {
+  content: '';
+  animation: searching-dots 1.5s infinite;
+}
+
+@keyframes searching-dots {
+  0%, 20% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75%, 100% {
+    content: '...';
+  }
+}
+
+/* Beautiful Markdown Styling for Legal Responses */
+.markdown-content {
+  @apply text-sm leading-relaxed;
+}
+
+.markdown-content h1 {
+  @apply text-2xl font-bold text-primary mt-6 mb-4 pb-3 border-b-2;
+  border-bottom-color: rgb(59 130 246 / 0.3);
+}
+
+.markdown-content h2 {
+  @apply text-xl font-semibold text-foreground mt-5 mb-3 pl-4 border-l-4 border-primary;
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.1) 0%, transparent 100%);
+  @apply py-2;
+}
+
+.markdown-content h3 {
+  @apply text-lg font-semibold mt-4 mb-2 pl-3 border-l-4 border-accent;
+  color: rgba(var(--foreground), 0.9);
+}
+
+.markdown-content h4 {
+  @apply text-base font-semibold mt-3 mb-2;
+  color: rgba(var(--foreground), 0.8);
+}
+
+.markdown-content p {
+  @apply my-3;
+  color: rgba(var(--foreground), 0.9);
+}
+
+.markdown-content strong {
+  @apply font-bold text-primary;
+}
+
+.markdown-content em {
+  @apply italic text-muted-foreground;
+}
+
+.markdown-content ul, .markdown-content ol {
+  @apply my-3 ml-6 space-y-2;
+}
+
+.markdown-content ul li {
+  @apply relative pl-2;
+}
+
+.markdown-content ul li::marker {
+  @apply text-primary font-bold;
+  content: '▸ ';
+}
+
+.markdown-content ol {
+  @apply list-decimal;
+}
+
+.markdown-content ol li::marker {
+  @apply text-primary font-bold;
+}
+
+.markdown-content blockquote {
+  @apply border-l-4 pl-4 my-4 italic text-muted-foreground;
+  border-left-color: rgba(var(--muted-foreground), 0.3);
+}
+
+.markdown-content code {
+  @apply bg-secondary px-1.5 py-0.5 rounded text-sm font-mono;
+}
+
+.markdown-content pre {
+  @apply bg-secondary p-4 rounded-lg my-4 overflow-x-auto;
+}
+
+.markdown-content pre code {
+  @apply bg-transparent p-0;
+}
+
+.markdown-content a {
+  @apply text-primary underline transition-colors;
+}
+
+.markdown-content a:hover {
+  opacity: 0.8;
+}
+
+.markdown-content hr {
+  @apply my-6 border-t-2 border-border;
+}
+
+.markdown-content table {
+  @apply w-full my-4 border-collapse;
+}
+
+.markdown-content th {
+  @apply bg-primary text-primary-foreground px-4 py-2 text-left font-semibold;
+}
+
+.markdown-content td {
+  @apply border-b border-border px-4 py-2;
+}
+
+.markdown-content tr:hover {
+  background-color: rgba(var(--accent), 0.5);
+}
+
+/* Special Legal Sections */
+.markdown-content .step-container {
+  @apply border-2 border-border rounded-lg p-4 my-4 shadow-sm hover:shadow-md transition-shadow;
+  background-color: rgba(var(--secondary), 0.3);
+}
+
+.markdown-content .disclaimer {
+  @apply border-2 rounded-lg p-4 my-4 text-sm italic;
+  background-color: rgba(var(--destructive), 0.1);
+  border-color: rgba(var(--destructive), 0.3);
+}
+
+.markdown-content .key-point {
+  @apply border-l-4 border-primary p-4 my-4 rounded-r-lg font-medium;
+  background-color: rgba(var(--primary), 0.1);
+}
+
+.markdown-content .action-item {
+  @apply border-l-4 border-yellow-400 p-3 my-2 rounded-r;
+  background-color: #fef3c7;
+}
+
+.dark .markdown-content .action-item {
+  background-color: rgba(113, 63, 18, 0.2);
+}
+
+.markdown-content .info-box {
+  @apply border-l-4 border-blue-400 p-4 my-4 rounded-r-lg;
+  background-color: #dbeafe;
+}
+
+.dark .markdown-content .info-box {
+  background-color: rgba(30, 58, 138, 0.2);
+}
+
+.markdown-content .warning-box {
+  @apply border-l-4 border-orange-400 p-4 my-4 rounded-r-lg;
+  background-color: #fed7aa;
+}
+
+.dark .markdown-content .warning-box {
+  background-color: rgba(154, 52, 18, 0.2);
+}
+
+.markdown-content .success-box {
+  @apply border-l-4 border-green-400 p-4 my-4 rounded-r-lg;
+  background-color: #d1fae5;
+}
+
+.dark .markdown-content .success-box {
+  background-color: rgba(20, 83, 45, 0.2);
+}

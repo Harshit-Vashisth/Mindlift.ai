@@ -1,0 +1,85 @@
+Prompt for Mobile UI/UX Design – JustMatrix AI
+
+Objective:
+Design a mobile application interface for JustMatrix AI, an AI-powered legal assistant. The UI should merge the minimalist, bold aesthetic of Grok with the functional, multi-input layout of Gemini. The overall style must feel modern, professional, and trustworthy, with a dark mode as the default.
+
+Core Mobile Layout
+1. Home Screen
+
+Logo & Tagline:
+
+Place the JustMatrix AI logo prominently at the top center.
+
+Below the logo, add the tagline in smaller text: “Your AI-Powered Legal Assistant.”
+
+Background:
+
+A subtle, abstract legal-themed illustration (e.g., scales of justice, gavel, or abstract geometric law motifs).
+
+Keep it minimal and low-opacity to avoid distraction.
+
+2. Chat Interface (Main Screen)
+
+Header (Top Bar):
+
+Left: Hamburger menu (for navigation to settings, chat history, saved documents).
+
+Right: User profile icon.
+
+AI Responses:
+
+Messages appear as chat bubbles, with the AI’s responses slightly elevated (clean card style).
+
+Each response must include a “Connect to a Lawyer” button directly beneath it.
+
+Style: Solid accent color (deep blue / emerald green / gold), rounded corners, clear typography.
+
+3. Bottom Input Bar (Gemini-Inspired)
+
+A versatile input bar fixed at the bottom:
+
+Left Section:
+
+Document Upload Icon → Opens a mini menu with three options:
+
+Upload document (.doc, .pdf, etc.)
+
+Scan with camera
+
+Upload image from gallery
+
+Center:
+
+Main text field → Placeholder text: “Ask JustMatrix AI...”
+
+Right Section:
+
+Microphone Icon → For sending voice queries.
+
+Visual Style & Branding
+
+Color Palette:
+
+Background: Deep charcoal / black.
+
+Text: White and light gray for contrast.
+
+Accents: One premium legal color (choose deep blue, emerald green, or gold).
+
+Typography:
+
+Clean, modern sans-serif (Inter, Lato, or Roboto).
+
+Consistent font weights (medium for body text, bold for headers).
+
+Iconography:
+
+Minimal, line-based icons.
+
+Consistent thickness and spacing for a polished look.
+
+Inspiration & References
+
+Grok: Centralized logo branding + dark futuristic theme.
+
+Gemini: Bottom input bar with multiple interaction modes (text, voice, upload).

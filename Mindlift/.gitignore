@@ -1,0 +1,18 @@
+node_modules
+dist
+.env
+*.env
+!.env.example
+.DS_Store
+server/public
+vite.config.ts.*
+*.tar.gz
+
+# Replit local agent state (not part of the app)
+.local/
+
+# Editor / OS
+.vscode/
+.idea/
+*.log
+Thumbs.db
