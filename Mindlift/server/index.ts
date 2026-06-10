@@ -64,7 +64,11 @@ app.use((req, res, next) => {
   const port = parseInt(process.env.PORT || '5000', 10);
   // `reusePort` / binding 0.0.0.0 via the options object throws ENOTSUP on
   // Windows. Plain listen(port, host) works cross-platform.
-  const host = process.env.HOST || "127.0.0.1";
+  // In production (Render/containers) we MUST bind 0.0.0.0 or the platform's
+  // router can't reach the server; locally we keep 127.0.0.1.
+  const host =
+    process.env.HOST ||
+    (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
   server.listen(port, host, () => {
     log(`serving on port ${port}`);
   });
