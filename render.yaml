@@ -10,7 +10,7 @@ services:
     rootDir: Mindlift          # the app lives in the Mindlift/ subfolder
     plan: free
     branch: main
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm run start
     autoDeploy: true           # re-deploy on every push to main
     envVars:
