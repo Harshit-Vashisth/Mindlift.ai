@@ -27,6 +27,10 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: qwen/qwen3-32b
+      - key: OLLAMA_API_KEY      # second fallback after Groq (ollama.com)
+        sync: false
+      - key: OLLAMA_MODEL
+        value: gpt-oss:120b
       - key: MINDLIFT_BACKEND_URL # your Colab trycloudflare URL (main model)
         sync: false
       - key: MINDLIFT_API_TOKEN   # bearer token the Colab server was started with

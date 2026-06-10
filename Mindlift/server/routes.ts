@@ -21,6 +21,8 @@ const stripe = new Stripe(stripeKey, {
 // Used when the primary MindLift backend is unreachable or errors out. Talks to
 // Groq's OpenAI-compatible Chat Completions endpoint via fetch (no SDK needed).
 const GROQ_MODEL = process.env.GROQ_MODEL || 'qwen/qwen3-32b';
+// Ollama Cloud — second fallback after Groq (e.g. when Groq is rate-limited).
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'gpt-oss:120b';
 // Groq acts as BOTH the chat companion AND the depression model on the fallback
 // path: it returns a supportive reply plus a PHQ-8 assessment, in the same shape
 // the main orchestrator uses, so the Progress graph can strictly follow a
@@ -67,19 +69,51 @@ interface GroqResult {
   is_positive?: boolean;
 }
 
-async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqResult> {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    throw new Error('GROQ_API_KEY is not set');
-  }
-
-  const messages = [
+// Groq and Ollama Cloud both speak the OpenAI-compatible Chat Completions API
+// and share the same MindLift JSON contract (reply + phq8_score + is_positive),
+// so these two helpers keep the providers in sync.
+function buildChatMessages(userMessage: string, history: ChatTurn[]) {
+  return [
     { role: 'system', content: GROQ_SYSTEM_PROMPT },
     ...(Array.isArray(history) ? history : [])
       .filter((m) => m && typeof m.content === 'string' && (m.role === 'user' || m.role === 'assistant'))
       .map((m) => ({ role: m.role, content: m.content })),
     { role: 'user', content: userMessage },
   ];
+}
+
+// Strip any <think> reasoning, parse the structured JSON, and map it to a
+// GroqResult. Falls back to using the raw text as the reply if it isn't valid
+// JSON. Throws when there is no usable reply, so the caller tries the next
+// provider instead of returning an empty answer.
+function parseModelReply(rawContent: string, sourceLabel: string): GroqResult {
+  const content = (rawContent || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const result: GroqResult = { reply: '' };
+  try {
+    const parsed = JSON.parse(content);
+    result.reply = String(parsed.reply ?? '').trim();
+    const phq8 = Number(parsed.phq8_score);
+    if (Number.isFinite(phq8)) {
+      const clamped = Math.max(0, Math.min(24, Math.round(phq8)));
+      result.depression_score = { phq8_score: clamped, severity: severityFromPhq8(clamped) };
+    }
+    if (typeof parsed.is_positive === 'boolean') result.is_positive = parsed.is_positive;
+  } catch {
+    result.reply = content;
+  }
+  if (!result.reply) {
+    throw new Error(`${sourceLabel} returned an empty reply`);
+  }
+  return result;
+}
+
+async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqResult> {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    throw new Error('GROQ_API_KEY is not set');
+  }
+
+  const messages = buildChatMessages(userMessage, history);
 
   // `reasoning_effort` is ONLY valid for Groq reasoning models (qwen3, deepseek,
   // gpt-oss). Sending it to a plain instruct model (e.g. llama-3.3-70b-versatile)
@@ -116,29 +150,45 @@ async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqR
   }
 
   const json = await resp.json();
-  let content: string = json?.choices?.[0]?.message?.content ?? '';
-  content = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  return parseModelReply(json?.choices?.[0]?.message?.content ?? '', 'Groq');
+}
 
-  // Parse the structured JSON. Fall back to treating the whole content as the
-  // reply (no score) if the model didn't return valid JSON.
-  const result: GroqResult = { reply: '' };
-  try {
-    const parsed = JSON.parse(content);
-    result.reply = String(parsed.reply ?? '').trim();
-    const phq8 = Number(parsed.phq8_score);
-    if (Number.isFinite(phq8)) {
-      const clamped = Math.max(0, Math.min(24, Math.round(phq8)));
-      result.depression_score = { phq8_score: clamped, severity: severityFromPhq8(clamped) };
-    }
-    if (typeof parsed.is_positive === 'boolean') result.is_positive = parsed.is_positive;
-  } catch {
-    result.reply = content;
+// Ollama Cloud — SECOND fallback, tried only after Groq fails (e.g. a 429 rate
+// limit). Same OpenAI-compatible endpoint and the same MindLift JSON contract,
+// so it slots straight in behind Groq. Auth + model via OLLAMA_API_KEY /
+// OLLAMA_MODEL. Note: Ollama's API does not accept Groq's reasoning_effort /
+// max_completion_tokens fields, so we omit them.
+async function callOllama(userMessage: string, history: ChatTurn[]): Promise<GroqResult> {
+  const apiKey = process.env.OLLAMA_API_KEY;
+  if (!apiKey) {
+    throw new Error('OLLAMA_API_KEY is not set');
   }
 
-  if (!result.reply) {
-    throw new Error('Groq returned an empty reply');
+  const messages = buildChatMessages(userMessage, history);
+
+  const resp = await fetch('https://ollama.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: OLLAMA_MODEL,
+      messages,
+      temperature: 0.6,
+      top_p: 0.95,
+      response_format: { type: 'json_object' },
+      stream: false,
+    }),
+  });
+
+  if (!resp.ok) {
+    const detail = await resp.text().catch(() => '');
+    throw new Error(`Ollama API error ${resp.status}: ${detail.slice(0, 300)}`);
   }
-  return result;
+
+  const json = await resp.json();
+  return parseModelReply(json?.choices?.[0]?.message?.content ?? '', 'Ollama');
 }
 
 // --- Admin -----------------------------------------------------------------
@@ -872,9 +922,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     }
 
-    // 2) Fall back to Groq (only for this request — main is retried next time).
-    //    Groq also returns a PHQ-8 depression_score so the Progress graph can
-    //    follow a model score even when the main backend is down.
+    // 2) Fall back to Groq, then Ollama Cloud (only for this request — main is
+    //    retried next time). Both return a PHQ-8 depression_score so the Progress
+    //    graph can follow a model score even when the main backend is down.
+    //    Trying Ollama after Groq means a Groq 429 (rate limit) no longer forces
+    //    the canned client fallback — Ollama answers instead.
+    let groqError: string | undefined;
     try {
       const g = await callGroq(user_message, history || []);
       return res.status(200).json(await charge({
@@ -885,10 +938,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         is_positive: g.is_positive,
       }));
     } catch (error: any) {
-      console.error('Groq fallback failed:', error?.message);
+      groqError = error?.message;
+      console.warn('Groq failed; trying Ollama for this message:', groqError);
+    }
+
+    // 3) Fall back to Ollama Cloud.
+    try {
+      const o = await callOllama(user_message, history || []);
+      return res.status(200).json(await charge({
+        success: true,
+        reply: o.reply,
+        source: 'ollama',
+        depression_score: o.depression_score,
+        is_positive: o.is_positive,
+      }));
+    } catch (error: any) {
+      console.error('Ollama fallback failed:', error?.message, '| groq:', groqError);
       return res.status(503).json({
         success: false,
-        error: error?.message || 'AI service unavailable',
+        error: error?.message || groqError || 'AI service unavailable',
       });
     }
   });
