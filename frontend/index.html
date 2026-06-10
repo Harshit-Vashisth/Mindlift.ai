@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MindLift — Chat</title>
+<title>Emovee — Chat</title>
 <style>
   :root { --bg:#0f1221; --panel:#181b2e; --user:#2b6cb0; --bot:#26314d; --accent:#7c5cff; --txt:#e8eaf2; --muted:#9aa0b5; }
   * { box-sizing: border-box; }
@@ -34,7 +34,7 @@
 </head>
 <body>
   <header>
-    <h1>🧠 MindLift</h1>
+    <h1>🧠 Emovee</h1>
     <span class="badge">empathetic mental-health chat</span>
     <div class="config">
       <input id="url"   placeholder="Backend URL"   />
@@ -98,7 +98,7 @@
     addMsg(text, "user");
     input.value = ""; input.style.height = "auto";
     send.disabled = true;
-    const typing = addMsg("MindLift is thinking… (first reply can take a while)", "typing");
+    const typing = addMsg("Anya is thinking… (first reply can take a while)", "typing");
 
     try {
       const res = await fetch(url + "/chat", {
@@ -165,7 +165,7 @@
 
   ping(); refreshTokens(); setInterval(ping, 15000);
 
-  addMsg("Hi, I'm MindLift. I'm here to listen. How have you been feeling lately?", "bot");
+  addMsg("Hi, I'm Anya. I'm here to listen. How have you been feeling lately?", "bot");
 </script>
 </body>
 </html>

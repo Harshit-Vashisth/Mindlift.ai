@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-mindlift_colab.py — the ENTIRE MindLift pipeline in one file, for Google Colab.
+mindlift_colab.py — the ENTIRE Emovee pipeline in one file, for Google Colab.
 
 Runs the main model (Qwen2.5-7B + LoRA), the RoBERTa empathy gate, and the
 Qwen rewriter in a single process, and exposes ONE public Cloudflare URL with a
@@ -24,11 +24,11 @@ HOW TO USE
         !python mindlift_colab.py
      (Keep the cell running — it holds the tunnel open.)
   4. It prints a public URL like https://xxxx.trycloudflare.com
-     Point your frontend's MINDLIFT_BACKEND_URL at it.
+     Point your frontend's EMOVEE_BACKEND_URL at it.
 
 Optional env (set before running, e.g. os.environ[...] in a cell):
-    MINDLIFT_API_TOKEN     require  Authorization: Bearer <token>  (recommended)
-    MINDLIFT_MODEL_DIR     default /content/drive/MyDrive/mindlift_model
+    EMOVEE_API_TOKEN     require  Authorization: Bearer <token>  (recommended)
+    EMOVEE_MODEL_DIR     default /content/drive/MyDrive/mindlift_model
     EMPATHY_ROBERTA_DIR    default /content/drive/MyDrive/empathy_model
     LOAD_IN_4BIT           "true"/"false" (default true)
     REPLY_MAX_TOKENS       default 160
@@ -91,23 +91,23 @@ if IN_COLAB:
 # CONFIG
 # ============================================================================
 
-BASE_MODEL = os.getenv("MINDLIFT_BASE_MODEL", "Qwen/Qwen2.5-7B-Instruct")
-MODEL_DIR = os.getenv("MINDLIFT_MODEL_DIR", "/content/drive/MyDrive/mindlift_model")
+BASE_MODEL = os.getenv("EMOVEE_BASE_MODEL", "Qwen/Qwen2.5-7B-Instruct")
+MODEL_DIR = os.getenv("EMOVEE_MODEL_DIR", "/content/drive/MyDrive/mindlift_model")
 ROBERTA_DIR = os.getenv("EMPATHY_ROBERTA_DIR", "/content/drive/MyDrive/empathy_model")
 LOAD_IN_4BIT = os.getenv("LOAD_IN_4BIT", "true").lower() == "true"
 REPLY_MAX_TOKENS = int(os.getenv("REPLY_MAX_TOKENS", "160"))
 EMPATHY_MAX_RETRIES = int(os.getenv("EMPATHY_MAX_RETRIES", "1"))
 EMPATHY_POSITIVE_LABEL = int(os.getenv("EMPATHY_POSITIVE_LABEL", "1"))
-API_TOKEN = os.getenv("MINDLIFT_API_TOKEN", "")
+API_TOKEN = os.getenv("EMOVEE_API_TOKEN", "")
 PORT = int(os.getenv("PORT", "8000"))
 
 # Usage credits: each user chat message spends 1 token. When a user's balance
 # hits 0, /chat is blocked until they are refilled. Balances are per user_id and
 # kept in memory (reset on restart) — swap _token_balance for a DB/Redis to persist.
-DAILY_TOKEN_LIMIT = int(os.getenv("MINDLIFT_DAILY_TOKENS", "50"))
+DAILY_TOKEN_LIMIT = int(os.getenv("EMOVEE_DAILY_TOKENS", "50"))
 
-SYSTEM_PROMPT = os.getenv("MINDLIFT_SYSTEM_PROMPT", textwrap.dedent("""\
-    You are Dr. MindLift, a warm and uplifting mental-health doctor whose mission
+SYSTEM_PROMPT = os.getenv("EMOVEE_SYSTEM_PROMPT", textwrap.dedent("""\
+    You are Dr. Anya, a warm and uplifting mental-health doctor whose mission
     is to help people see hope and their own strength. No matter how negative or
     hopeless the user sounds, you gently challenge and REFRAME their negative
     thoughts into a kinder, more balanced and hopeful view (CBT-style), and you
@@ -127,7 +127,7 @@ SYSTEM_PROMPT = os.getenv("MINDLIFT_SYSTEM_PROMPT", textwrap.dedent("""\
     English out. Matching their language is itself a form of warmth — never
     announce the switch, just do it."""))
 
-REPLY_STYLE = os.getenv("MINDLIFT_REPLY_STYLE", (
+REPLY_STYLE = os.getenv("EMOVEE_REPLY_STYLE", (
     "STYLE: Reply briefly like a caring, uplifting doctor — 2 to 4 sentences. "
     "Lead with brief empathy, then REFRAME any negativity into hope and remind "
     "the user of their strength. ALWAYS end on a positive, encouraging note. Ask "
@@ -404,7 +404,7 @@ class CloudflareTunnel:
 # PIPELINE  (main Qwen + RoBERTa gate + Qwen rewriter, one process)
 # ============================================================================
 
-class MindLiftPipeline:
+class EmoveePipeline:
     def __init__(self):
         self.tok = None
         self.model = None
@@ -421,7 +421,7 @@ class MindLiftPipeline:
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
             self.device = "cuda" if torch.cuda.is_available() else "cpu"
-            print(f"\n{'='*70}\nLoading MindLift pipeline on {self.device}\n{'='*70}")
+            print(f"\n{'='*70}\nLoading Emovee pipeline on {self.device}\n{'='*70}")
 
             # --- Main model: Qwen + LoRA ---
             is_lora = MODEL_DIR and os.path.exists(
@@ -614,11 +614,11 @@ class MindLiftPipeline:
 # FASTAPI
 # ============================================================================
 
-app = FastAPI(title="MindLift (Colab)", version="1.0.0")
+app = FastAPI(title="Emovee (Colab)", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
-_pipe: Optional[MindLiftPipeline] = None
+_pipe: Optional[EmoveePipeline] = None
 _pipe_lock = threading.Lock()
 
 
@@ -626,7 +626,7 @@ def get_pipe():
     global _pipe
     with _pipe_lock:
         if _pipe is None:
-            _pipe = MindLiftPipeline()
+            _pipe = EmoveePipeline()
     return _pipe.load()
 
 
@@ -740,7 +740,7 @@ async def load():
 
 def main():
     print("\n" + "=" * 70)
-    print("🚀 MindLift — single-process Colab server")
+    print("🚀 Emovee — single-process Colab server")
     print("=" * 70)
     print(f"📁 Main model : {MODEL_DIR}")
     print(f"📁 Empathy    : {ROBERTA_DIR}")

@@ -1,4 +1,4 @@
-// MindLift AI - Conversational Logic & User Flow
+// Emovee AI - Conversational Logic & User Flow
 
 // Scenario types for mental health and depression
 export enum ScenarioType {
@@ -160,7 +160,7 @@ export function getScenarioQuestions(scenario: ScenarioType, state: string | nul
 }
 
 // Disclaimers
-export const INITIAL_DISCLAIMER = "Welcome to MindLift AI. I'm here to support you with your mental health and depression concerns. Please note that I am an AI assistant and cannot provide professional medical diagnosis or treatment. All information is for educational and support purposes only. If you're experiencing a mental health crisis, please contact 988 Suicide & Crisis Lifeline or seek immediate professional help. For ongoing support, I recommend connecting with a licensed mental health counselor.";
+export const INITIAL_DISCLAIMER = "Welcome to Emovee AI. I'm here to support you with your mental health and depression concerns. Please note that I am an AI assistant and cannot provide professional medical diagnosis or treatment. All information is for educational and support purposes only. If you're experiencing a mental health crisis, please contact 988 Suicide & Crisis Lifeline or seek immediate professional help. For ongoing support, I recommend connecting with a licensed mental health counselor.";
 
 export const RESPONSE_DISCLAIMER = "\n\n**Disclaimer:** This is not a substitute for professional mental health care. The information provided is for educational and support purposes only. Please consult a licensed mental health professional for diagnosis and treatment of depression or other mental health conditions.";
 

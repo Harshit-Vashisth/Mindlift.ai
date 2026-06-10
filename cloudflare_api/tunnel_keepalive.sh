@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tunnel_keepalive.sh — durable public tunnel for the MindLift backend.
+# tunnel_keepalive.sh — durable public tunnel for the Emovee backend.
 #
 # Why this is robust:
 #   * Uses an SSH KEY (not anonymous nokey@) -> localhost.run gives the SAME

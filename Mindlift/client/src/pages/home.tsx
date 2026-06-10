@@ -40,7 +40,7 @@ export function Home({ onStartChat, onNavigateSavedDocuments, onSelectCounselor 
   const currentTokens = tokenBalance?.tokens ?? user?.tokens ?? 0;
 
   const phrases = [
-    "Ask MindLift AI...",
+    "Ask Anya...",
     "How are you feeling today?",
     "I am here to support you..."
   ];
@@ -141,7 +141,7 @@ export function Home({ onStartChat, onNavigateSavedDocuments, onSelectCounselor 
           </div>
 
           <h1 className="text-4xl font-bold mb-2">
-            <span className="gradient-text">MindLift AI</span>
+            <span className="gradient-text">Emovee AI</span>
           </h1>
           <p className="text-muted-foreground text-base" data-testid="text-tagline">
             Your AI-Powered Depression Counselor

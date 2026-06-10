@@ -1,6 +1,6 @@
 # app/config/__init__.py
 """
-Configuration module for MindLift.ai
+Configuration module for Emovee AI
 """
 from .settings import settings
 

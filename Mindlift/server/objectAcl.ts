@@ -2,7 +2,7 @@ import { File } from "@google-cloud/storage";
 
 const ACL_POLICY_METADATA_KEY = "custom:aclPolicy";
 
-// Simple access group types for the MindLift app
+// Simple access group types for the Emovee app
 export enum ObjectAccessGroupType {
   USER_ONLY = "user_only", // Only the owner can access
 }

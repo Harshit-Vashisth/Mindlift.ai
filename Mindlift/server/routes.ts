@@ -18,7 +18,7 @@ const stripe = new Stripe(stripeKey, {
 });
 
 // --- Groq fallback ---------------------------------------------------------
-// Used when the primary MindLift backend is unreachable or errors out. Talks to
+// Used when the primary Emovee backend is unreachable or errors out. Talks to
 // Groq's OpenAI-compatible Chat Completions endpoint via fetch (no SDK needed).
 const GROQ_MODEL = process.env.GROQ_MODEL || 'qwen/qwen3-32b';
 // Ollama Cloud — second fallback after Groq (e.g. when Groq is rate-limited).
@@ -28,7 +28,7 @@ const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'gpt-oss:120b';
 // the main orchestrator uses, so the Progress graph can strictly follow a
 // model-computed depression score even when the main backend is down.
 const GROQ_SYSTEM_PROMPT =
-  "You are MindLift AI, a warm, supportive mental-health companion AND a clinical " +
+  "You are Anya, a warm, supportive mental-health companion AND a clinical " +
   "screening assistant. Listen with empathy, validate the person's feelings, and " +
   "ask gentle, open-ended follow-up questions. Keep the reply concise and " +
   "conversational. You are not a licensed clinician: do not diagnose or prescribe, " +
@@ -70,7 +70,7 @@ interface GroqResult {
 }
 
 // Groq and Ollama Cloud both speak the OpenAI-compatible Chat Completions API
-// and share the same MindLift JSON contract (reply + phq8_score + is_positive),
+// and share the same Emovee JSON contract (reply + phq8_score + is_positive),
 // so these two helpers keep the providers in sync.
 function buildChatMessages(userMessage: string, history: ChatTurn[]) {
   return [
@@ -148,7 +148,7 @@ async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqR
 }
 
 // Ollama Cloud — SECOND fallback, tried only after Groq fails (e.g. a 429 rate
-// limit). Same OpenAI-compatible endpoint and the same MindLift JSON contract,
+// limit). Same OpenAI-compatible endpoint and the same Emovee JSON contract,
 // so it slots straight in behind Groq. Auth + model via OLLAMA_API_KEY /
 // OLLAMA_MODEL. Note: Ollama's API does not accept Groq's reasoning_effort /
 // max_completion_tokens fields, so we omit them.
@@ -648,7 +648,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
 
         const emailHtml = `
-          <h2>Your Session with MindLift AI is Confirmed!</h2>
+          <h2>Your Session with Emovee AI is Confirmed!</h2>
           <p>Hello,</p>
           <p>Your counseling session has been successfully scheduled.</p>
           
@@ -667,21 +667,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           <p>Please join the session at the scheduled time. We're here to support you on your journey.</p>
 
-          <p>Take care,<br>The MindLift AI Team</p>
+          <p>Take care,<br>The Emovee AI Team</p>
         `;
 
         if (process.env.RESEND_API_KEY) {
           await resend.emails.send({
-            from: 'MindLift AI <onboarding@resend.dev>',
+            from: 'Emovee AI <onboarding@resend.dev>',
             to: ['harshitvashisth76@gmail.com'],
-            subject: 'Session Scheduled - MindLift AI Counseling',
+            subject: 'Session Scheduled - Emovee AI Counseling',
             html: emailHtml,
           });
           console.log('Meeting confirmation email sent to harshitvashisth76@gmail.com');
         } else {
           console.log('RESEND_API_KEY not configured. Email details:', {
             to: 'harshitvashisth76@gmail.com',
-            subject: 'Session Scheduled - MindLift AI Counseling',
+            subject: 'Session Scheduled - Emovee AI Counseling',
             meetingLink: googleMeetLink,
             scheduledAt: formattedDate + ' ' + formattedTime,
           });
@@ -835,7 +835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ points, users: allUsers.map(({ password, ...u }) => u) });
   });
 
-  // AI proxy -> MindLift cloudflare backend (orchestrator).
+  // AI proxy -> Emovee cloudflare backend (orchestrator).
   // Browser calls this same-origin endpoint (no CORS); the token is added here
   // server-side so it never reaches the client.
   app.post('/api/ai/chat', async (req, res) => {
@@ -843,12 +843,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Which of the 12 CBT sessions/days this conversation is on (1-12). Drives the
     // main model's per-session focus. Defaults to 1 if the client didn't send it.
     const sessionNumber = Math.min(Math.max(Number(session_number) || 1, 1), 12);
-    const BACKEND = process.env.MINDLIFT_BACKEND_URL;
-    const TOKEN = process.env.MINDLIFT_API_TOKEN;
-    // Path of the main backend's chat endpoint (origin is MINDLIFT_BACKEND_URL).
+    const BACKEND = process.env.EMOVEE_BACKEND_URL;
+    const TOKEN = process.env.EMOVEE_API_TOKEN;
+    // Path of the main backend's chat endpoint (origin is EMOVEE_BACKEND_URL).
     // Current backend exposes the orchestrator at /chat with the
-    // { user_message, history } body. Override via MINDLIFT_CHAT_PATH if it changes.
-    const CHAT_PATH = process.env.MINDLIFT_CHAT_PATH || '/chat';
+    // { user_message, history } body. Override via EMOVEE_CHAT_PATH if it changes.
+    const CHAT_PATH = process.env.EMOVEE_CHAT_PATH || '/chat';
 
     // 0) Token gate. Each user message costs AI_CHAT_TOKEN_COST. We look the user
     //    up and block UP FRONT if they can't afford it (so we don't spend a model

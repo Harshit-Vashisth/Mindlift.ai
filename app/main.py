@@ -1,6 +1,6 @@
 # app/main.py
 """
-MindLift.ai - Main FastAPI Application
+Emovee AI - Main FastAPI Application
 
 Proactive Mental Health Assessment Platform
 """
@@ -52,7 +52,7 @@ app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="""
-    ## MindLift.ai - Proactive Mental Health Assessment Platform
+    ## Emovee AI - Proactive Mental Health Assessment Platform
 
     A conversational AI system that conducts natural, empathetic mental health assessments
     using the PHQ-8 depression screening framework.
@@ -72,7 +72,7 @@ app = FastAPI(
     - WebSocket: 50 messages/minute per connection
 
     ### Support
-    For issues or questions, contact support@mindlift.ai
+    For issues or questions, contact support@emovee.ai
     """,
     docs_url="/docs" if settings.debug else None,
     redoc_url="/redoc" if settings.debug else None,
@@ -238,7 +238,7 @@ async def root():
         "documentation": "/docs" if settings.debug else "Contact admin for docs",
         "health_check": "/health",
         "websocket": "ws://your-domain/api/v1/ws/chat/{user_id}",
-        "message": "Welcome to MindLift.ai - Proactive Mental Health Assessment Platform"
+        "message": "Welcome to Emovee AI - Proactive Mental Health Assessment Platform"
     }
 
 

@@ -1,6 +1,6 @@
 // Mood / wellness tracking for the Progress page.
 //
-// Each assistant reply from the MindLift backend carries a depression
+// Each assistant reply from the Emovee backend carries a depression
 // assessment + sentiment. We derive a single 0-100 "wellness" score from it
 // (higher = better / lower depression intensity) and store a time series per
 // user in localStorage. The Progress page charts it: a rising line means the
@@ -18,13 +18,13 @@ export interface MoodPoint {
 
 function activeConversation(): { id?: string; title?: string } {
   try {
-    return JSON.parse(localStorage.getItem("mindlift_active_conv") || "{}");
+    return JSON.parse(localStorage.getItem("emovee_active_conv") || "{}");
   } catch {
     return {};
   }
 }
 
-const KEY_PREFIX = "mindlift_mood_";
+const KEY_PREFIX = "emovee_mood_";
 
 function currentUserId(): string {
   try {

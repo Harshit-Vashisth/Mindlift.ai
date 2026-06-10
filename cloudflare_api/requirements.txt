@@ -1,4 +1,4 @@
-# MindLift Cloudflare API — pipeline servers
+# Emovee Cloudflare API — pipeline servers
 fastapi
 uvicorn[standard]
 pydantic>=2.0.0

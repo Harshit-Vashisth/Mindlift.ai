@@ -1,6 +1,6 @@
 # examples/websocket_client_example.py
 """
-Example WebSocket Client for MindLift.ai
+Example WebSocket Client for Emovee AI
 
 Demonstrates real-time bidirectional communication
 """
@@ -14,7 +14,7 @@ async def websocket_chat_demo():
     """Demonstrate WebSocket chat"""
 
     print("=" * 70)
-    print("MINDLIFT.AI WEBSOCKET CLIENT DEMO")
+    print("EMOVEE AI WEBSOCKET CLIENT DEMO")
     print("=" * 70)
 
     uri = "ws://localhost:8000/api/v1/ws/chat/demo-user-ws-001"
@@ -138,7 +138,7 @@ async def websocket_with_user_input():
     """Interactive WebSocket chat with user input"""
 
     print("=" * 70)
-    print("MINDLIFT.AI INTERACTIVE WEBSOCKET CHAT")
+    print("EMOVEE AI INTERACTIVE WEBSOCKET CHAT")
     print("Type 'quit' to exit")
     print("=" * 70)
 

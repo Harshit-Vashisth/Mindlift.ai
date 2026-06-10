@@ -23,7 +23,7 @@ async def simulate_conversation():
     """Simulate a realistic mental health conversation"""
 
     print("=" * 80)
-    print("MINDLIFT.AI - PROACTIVE CONVERSATION DEMO")
+    print("EMOVEE AI - PROACTIVE CONVERSATION DEMO")
     print("Full Integration: Multi-Model + Symptom Detection + Proactive Questions")
     print("=" * 80)
 
@@ -246,7 +246,7 @@ async def main():
 
     print("\n")
     print("╔" + "═" * 78 + "╗")
-    print("║" + " " * 20 + "MINDLIFT.AI FULL SYSTEM DEMO" + " " * 30 + "║")
+    print("║" + " " * 20 + "EMOVEE AI FULL SYSTEM DEMO" + " " * 30 + "║")
     print("╚" + "═" * 78 + "╝")
 
     # Main conversation demo

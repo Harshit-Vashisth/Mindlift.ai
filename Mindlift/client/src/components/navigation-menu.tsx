@@ -45,7 +45,7 @@ export function NavigationMenu({ isOpen, onClose, onNavigateHome, onNavigateSave
         <div className="p-6 border-b border-border">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold">
-              <span className="gradient-text">MindLift AI</span>
+              <span className="gradient-text">Emovee AI</span>
             </h2>
             <button 
               onClick={onClose}

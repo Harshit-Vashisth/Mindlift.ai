@@ -90,7 +90,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
     onSuccess: (user) => {
       toast({
         title: "Account Created",
-        description: `Welcome to MindLift AI, ${user.username}!`,
+        description: `Welcome to Emovee AI, ${user.username}!`,
       });
       // Set user in auth context after signup
       onLoginSuccess();
@@ -147,7 +147,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
             <Logo className="w-20 h-20" />
           </div>
           <h1 className="text-3xl font-bold mb-2">
-            <span className="gradient-text">MindLift AI</span>
+            <span className="gradient-text">Emovee AI</span>
           </h1>
           <p className="text-muted-foreground text-sm">
             Your AI-Powered Depression Counselor
@@ -162,8 +162,8 @@ export function Login({ onLoginSuccess }: LoginProps) {
             </h2>
             <p className="text-sm text-muted-foreground">
               {isSignup 
-                ? "Sign up to get started with MindLift AI" 
-                : "Sign in to continue to MindLift AI"
+                ? "Sign up to get started with Emovee AI" 
+                : "Sign in to continue to Emovee AI"
               }
             </p>
           </div>

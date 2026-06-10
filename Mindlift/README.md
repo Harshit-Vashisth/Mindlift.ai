@@ -1,9 +1,9 @@
-# MindLift AI
+# Emovee AI
 
 A mental‑health support web app: an empathetic AI companion with depression‑aware
 progress tracking, plus an admin dashboard for managing users and monitoring wellbeing.
 
-> ⚠️ **Not a medical device.** MindLift AI is for educational and supportive purposes
+> ⚠️ **Not a medical device.** Emovee AI is for educational and supportive purposes
 > only and is not a substitute for professional care. If you or someone you know is in
 > crisis, call or text **988** (US Suicide & Crisis Lifeline) or your local emergency number.
 
@@ -47,7 +47,7 @@ npm run dev               # serves client + API on http://localhost:5000
 ### Environment
 
 See [`.env.example`](./.env.example). At minimum you need `DATABASE_URL` and `GROQ_API_KEY`.
-The primary backend (`MINDLIFT_BACKEND_URL`) is optional — without it, chat runs on Groq alone.
+The primary backend (`EMOVEE_BACKEND_URL`) is optional — without it, chat runs on Groq alone.
 
 ## Scripts
 

@@ -1,4 +1,4 @@
-# MindLift.ai API Documentation
+# Emovee AI API Documentation
 
 **Version:** 0.1.0
 **Base URL:** `http://localhost:8000`
@@ -503,14 +503,14 @@ curl http://localhost:8000/api/v1/conversation/{SESSION_ID}/status
 ## Support & Resources
 
 - **Documentation:** http://localhost:8000/docs
-- **GitHub:** https://github.com/yourusername/mindlift.ai
-- **Issues:** https://github.com/yourusername/mindlift.ai/issues
+- **GitHub:** https://github.com/yourusername/emovee.ai
+- **Issues:** https://github.com/yourusername/emovee.ai/issues
 
 ---
 
 **⚠️ Important Notice:**
 
-MindLift.ai is a mental health assessment tool intended to supplement, not replace, professional mental health care. If you or someone you know is in crisis:
+Emovee AI is a mental health assessment tool intended to supplement, not replace, professional mental health care. If you or someone you know is in crisis:
 
 - **Call 988** - Suicide & Crisis Lifeline
 - **Text "HELLO" to 741741** - Crisis Text Line

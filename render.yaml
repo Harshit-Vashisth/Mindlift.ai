@@ -1,11 +1,11 @@
-# Render Blueprint for the MindLift web app (Mindlift/ subfolder).
+# Render Blueprint for the Emovee web app (Mindlift/ subfolder).
 # Deploy: Render dashboard -> New + -> Blueprint -> pick this repo.
 # Render reads this file, creates the service, and prompts you for the
 # secret values (the ones marked `sync: false`). Secrets are NEVER stored
 # in the repo — you paste them into the Render dashboard once.
 services:
   - type: web
-    name: mindlift
+    name: emovee
     runtime: node
     rootDir: Mindlift          # the app lives in the Mindlift/ subfolder
     plan: free
@@ -33,9 +33,9 @@ services:
         sync: false
       - key: OLLAMA_MODEL
         value: gpt-oss:120b
-      - key: MINDLIFT_BACKEND_URL # your Colab trycloudflare URL (main model)
+      - key: EMOVEE_BACKEND_URL # your Colab trycloudflare URL (main model)
         sync: false
-      - key: MINDLIFT_API_TOKEN   # bearer token the Colab server was started with
+      - key: EMOVEE_API_TOKEN   # bearer token the Colab server was started with
         sync: false
       - key: AI_CHAT_TOKEN_COST
         value: "1"

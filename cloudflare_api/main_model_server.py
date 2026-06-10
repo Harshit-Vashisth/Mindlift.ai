@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-main_model_server.py — MindLift MAIN model (pipeline stage 1).
+main_model_server.py — Emovee MAIN model (pipeline stage 1).
 
-Serves the fine-tuned MindLift depression counselor (Qwen2.5-7B + LoRA produced
+Serves the fine-tuned Emovee depression counselor (Qwen2.5-7B + LoRA produced
 by mindlift_train.py). For a user message `POST /chat` returns the three things
 the pipeline needs:
 
@@ -16,8 +16,8 @@ Run on the remote GPU server:
     python main_model_server.py
 
 Env overrides:
-    MINDLIFT_MODEL_DIR   path to the fine-tuned model / LoRA adapter
-    MINDLIFT_BASE_MODEL  base model name (default Qwen/Qwen2.5-7B-Instruct)
+    EMOVEE_MODEL_DIR   path to the fine-tuned model / LoRA adapter
+    EMOVEE_BASE_MODEL  base model name (default Qwen/Qwen2.5-7B-Instruct)
     MAIN_PORT            server port (default 8000)
     ENABLE_TUNNEL        "true"/"false" — open a Cloudflare tunnel (default true)
 """
@@ -43,7 +43,7 @@ from tunnel import CloudflareTunnel
 # CONFIG  (kept in sync with mindlift_train.py)
 # ============================================================================
 
-BASE_MODEL = os.getenv("MINDLIFT_BASE_MODEL", "Qwen/Qwen2.5-7B-Instruct")
+BASE_MODEL = os.getenv("EMOVEE_BASE_MODEL", "Qwen/Qwen2.5-7B-Instruct")
 PORT = int(os.getenv("MAIN_PORT", "8000"))
 ENABLE_TUNNEL = os.getenv("ENABLE_TUNNEL", "true").lower() == "true"
 # Real sentiment classifier for "is_positive". Set SENTIMENT_MODEL="" to disable
@@ -84,7 +84,7 @@ def _trim_to_sentence(text: str) -> str:
 
 # Same 3-phase system prompt the model was fine-tuned with.
 SYSTEM_PROMPT = textwrap.dedent("""\
-    You are MindLift, a compassionate AI depression counselor. \
+    You are Anya, a compassionate AI depression counselor. \
     Every conversation follows three phases:
 
     PHASE 1 — RAPPORT & EXPLORATION
@@ -118,9 +118,9 @@ SYSTEM_PROMPT = textwrap.dedent("""\
 
 
 def resolve_model_dir() -> str:
-    """Find the fine-tuned MindLift model / LoRA adapter directory."""
+    """Find the fine-tuned Emovee model / LoRA adapter directory."""
     candidates = [
-        os.getenv("MINDLIFT_MODEL_DIR", ""),
+        os.getenv("EMOVEE_MODEL_DIR", ""),
         "/home/jiit_2403030022/results/mindlift_model",
         "./results/mindlift_model",
         "./mindlift_model",
@@ -135,8 +135,8 @@ def resolve_model_dir() -> str:
 # MAIN MODEL  (lazy loaded)
 # ============================================================================
 
-class MindLiftMainModel:
-    """Fine-tuned MindLift counselor. Generates reply + PHQ-8 score + positivity."""
+class EmoveeMainModel:
+    """Fine-tuned Emovee counselor. Generates reply + PHQ-8 score + positivity."""
 
     SEVERITY_BANDS = [
         (0, 4, "Minimal"), (5, 9, "Mild"), (10, 14, "Moderate"),
@@ -165,7 +165,7 @@ class MindLiftMainModel:
         with self._lock:
             if self._loaded:
                 return self
-            print(f"\n{'='*70}\nLoading MindLift main model\n{'='*70}")
+            print(f"\n{'='*70}\nLoading Emovee main model\n{'='*70}")
 
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -366,20 +366,20 @@ class MindLiftMainModel:
 # FASTAPI
 # ============================================================================
 
-app = FastAPI(title="MindLift Main Model API", version="1.0.0")
+app = FastAPI(title="Emovee Main Model API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_credentials=True,
     allow_methods=["*"], allow_headers=["*"])
 
-_model: Optional[MindLiftMainModel] = None
+_model: Optional[EmoveeMainModel] = None
 _model_lock = threading.Lock()
 
 
-def get_model() -> MindLiftMainModel:
+def get_model() -> EmoveeMainModel:
     global _model
     with _model_lock:
         if _model is None:
-            _model = MindLiftMainModel(resolve_model_dir())
+            _model = EmoveeMainModel(resolve_model_dir())
     return _model.load()
 
 
@@ -396,7 +396,7 @@ class RewriteRequest(BaseModel):
 @app.get("/")
 async def root():
     return {
-        "service": "MindLift Main Model",
+        "service": "Emovee Main Model",
         "pipeline_stage": "1 — reply + depression score + positivity",
         "endpoints": {"chat": "POST /chat", "health": "GET /api/health",
                       "load": "POST /api/load", "docs": "GET /docs"},
@@ -452,7 +452,7 @@ async def load():
 
 def main():
     print("\n" + "=" * 70)
-    print("🚀 MindLift MAIN model server")
+    print("🚀 Emovee MAIN model server")
     print("=" * 70)
     model_dir = resolve_model_dir()
     print(f"📁 Model dir : {model_dir or '(none — using base ' + BASE_MODEL + ')'}")

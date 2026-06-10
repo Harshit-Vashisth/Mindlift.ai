@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-test_client.py — exercise the MindLift Cloudflare pipeline end-to-end.
+test_client.py — exercise the Emovee Cloudflare pipeline end-to-end.
 
 Examples:
     # Health-check all three servers (localhost defaults):
@@ -63,7 +63,7 @@ def pretty(data):
 
 
 def interactive(url, timeout, token=None):
-    print("Interactive MindLift chat. Type 'exit' to quit.\n")
+    print("Interactive Anya chat. Type 'exit' to quit.\n")
     history = []
     while True:
         try:
@@ -82,7 +82,7 @@ def interactive(url, timeout, token=None):
             continue
         d = resp.get("data", {})
         reply = d.get("reply", "")
-        print(f"\nMindLift: {reply}")
+        print(f"\nAnya: {reply}")
         sev = (d.get("depression_score") or {}).get("severity")
         print(f"  [severity={sev}  positive={d.get('is_positive')}  "
               f"rewrites={(d.get('empathy') or {}).get('rewrites')}]\n")
@@ -91,7 +91,7 @@ def interactive(url, timeout, token=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="MindLift pipeline test client")
+    ap = argparse.ArgumentParser(description="Emovee pipeline test client")
     ap.add_argument("--url", default=DEFAULT_ORCH,
                     help="orchestrator base URL (default localhost:8080)")
     ap.add_argument("--main", default=DEFAULT_MAIN, help="main model URL (for --health)")
@@ -99,8 +99,8 @@ def main():
     ap.add_argument("--message", help="single message to send")
     ap.add_argument("--chat", action="store_true", help="interactive multi-turn chat")
     ap.add_argument("--health", action="store_true", help="health-check all servers")
-    ap.add_argument("--token", default=os.getenv("MINDLIFT_API_TOKEN", ""),
-                    help="bearer token (or set MINDLIFT_API_TOKEN)")
+    ap.add_argument("--token", default=os.getenv("EMOVEE_API_TOKEN", ""),
+                    help="bearer token (or set EMOVEE_API_TOKEN)")
     ap.add_argument("--timeout", type=int, default=180)
     args = ap.parse_args()
 

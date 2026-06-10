@@ -1,6 +1,6 @@
-# MindLift Cloudflare API
+# Emovee Cloudflare API
 
-Three FastAPI servers that expose the MindLift models over public Cloudflare
+Three FastAPI servers that expose the Emovee models over public Cloudflare
 Tunnel URLs, wired into the pipeline:
 
 ```
@@ -17,7 +17,7 @@ Tunnel URLs, wired into the pipeline:
 
 | File                       | Port | Role                                                            |
 |----------------------------|------|-----------------------------------------------------------------|
-| `main_model_server.py`     | 8000 | Fine-tuned MindLift counselor → reply + PHQ-8 score + positivity |
+| `main_model_server.py`     | 8000 | Fine-tuned Emovee counselor → reply + PHQ-8 score + positivity |
 | `empathy_model_server.py`  | 8001 | RoBERTa empathy classifier + rewriter → makes the reply empathic |
 | `orchestrator.py`          | 8080 | Chains the two; **the single URL the frontend calls**            |
 | `tunnel.py`                | —    | Shared cross-platform Cloudflare Tunnel helper                   |
@@ -35,7 +35,7 @@ cd cloudflare_api
 pip install -r requirements.txt
 
 # Point the servers at your trained models (or let auto-detection find them):
-export MINDLIFT_MODEL_DIR=/home/jiit_2403030022/results/mindlift_model
+export EMOVEE_MODEL_DIR=/home/jiit_2403030022/results/mindlift_model
 export EMPATHY_ROBERTA_DIR=/path/to/roberta_empathy_final
 # Empathy rewriter — either a local fine-tuned LLM ...
 export EMPATHY_LLM_DIR=/path/to/final_model_empathetic
@@ -108,8 +108,8 @@ python test_client.py --url https://<orch>.trycloudflare.com --chat   # interact
 
 | Env var              | Default                      | Used by        |
 |----------------------|------------------------------|----------------|
-| `MINDLIFT_MODEL_DIR` | auto-detect                  | main           |
-| `MINDLIFT_BASE_MODEL`| `Qwen/Qwen2.5-7B-Instruct`   | main           |
+| `EMOVEE_MODEL_DIR` | auto-detect                  | main           |
+| `EMOVEE_BASE_MODEL`| `Qwen/Qwen2.5-7B-Instruct`   | main           |
 | `SENTIMENT_MODEL`    | `distilbert...sst-2-english` | main (`is_positive`; set "" to use heuristic) |
 | `MAIN_PORT`          | `8000`                       | main           |
 | `EMPATHY_ROBERTA_DIR`| auto-detect                  | empathy        |

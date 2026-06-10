@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run_all.sh — launch the full MindLift Cloudflare pipeline on the GPU server.
+# run_all.sh — launch the full Emovee Cloudflare pipeline on the GPU server.
 #
 # Starts: main model (8000) -> empathy model (8001) -> orchestrator (8080).
 # It auto-detects the python that has torch, auto-installs the web deps into it,
@@ -11,7 +11,7 @@
 #   ./run_all.sh stop      # stop everything
 #
 # Override anything by exporting it first, e.g.:
-#   export MINDLIFT_API_TOKEN="$(openssl rand -hex 24)"   # protect the endpoint
+#   export EMOVEE_API_TOKEN="$(openssl rand -hex 24)"   # protect the endpoint
 #   export PYTHON=python3.8                                # force an interpreter
 #
 # Tip: run inside tmux/screen so it survives an SSH disconnect.
@@ -28,18 +28,18 @@ export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:T
 export TOKENIZERS_PARALLELISM="${TOKENIZERS_PARALLELISM:-false}"
 
 # ── Model + security defaults (override by exporting before running) ─────────
-export MINDLIFT_MODEL_DIR="${MINDLIFT_MODEL_DIR:-/home/jiit_2403030022/results/mindlift_model}"
-export MINDLIFT_BASE_MODEL="${MINDLIFT_BASE_MODEL:-Qwen/Qwen2.5-7B-Instruct}"
+export EMOVEE_MODEL_DIR="${EMOVEE_MODEL_DIR:-/home/jiit_2403030022/results/mindlift_model}"
+export EMOVEE_BASE_MODEL="${EMOVEE_BASE_MODEL:-Qwen/Qwen2.5-7B-Instruct}"
 export EMPATHY_ROBERTA_DIR="${EMPATHY_ROBERTA_DIR:-/home/jiit_2403030022/results/empathy_model}"
 export EMPATHY_POSITIVE_LABEL="${EMPATHY_POSITIVE_LABEL:-1}"
 export EMPATHY_MAX_RETRIES="${EMPATHY_MAX_RETRIES:-2}"
 export RATE_LIMIT_PER_MIN="${RATE_LIMIT_PER_MIN:-30}"
-export MINDLIFT_ALLOWED_ORIGINS="${MINDLIFT_ALLOWED_ORIGINS:-*}"
+export EMOVEE_ALLOWED_ORIGINS="${EMOVEE_ALLOWED_ORIGINS:-*}"
 # Only the orchestrator gets a public tunnel; models stay on localhost.
 export ENABLE_TUNNEL="${ENABLE_TUNNEL:-false}"
 
 stop() {
-    echo "🛑 Stopping MindLift pipeline..."
+    echo "🛑 Stopping Emovee pipeline..."
     if [[ -f "$PIDFILE" ]]; then
         while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$PIDFILE"
         rm -f "$PIDFILE"
@@ -83,9 +83,9 @@ fi
 
 echo "🎮 CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES  HF_HOME=$HF_HOME"
 echo "🐍 PYTHON=$PY ($($PY -c 'import torch;print("torch",torch.__version__)'))"
-if [[ -z "${MINDLIFT_API_TOKEN:-}" ]]; then
-    echo "⚠️  MINDLIFT_API_TOKEN not set — the public endpoint is OPEN."
-    echo "    Protect it:  export MINDLIFT_API_TOKEN=\"\$(openssl rand -hex 24)\"  then re-run."
+if [[ -z "${EMOVEE_API_TOKEN:-}" ]]; then
+    echo "⚠️  EMOVEE_API_TOKEN not set — the public endpoint is OPEN."
+    echo "    Protect it:  export EMOVEE_API_TOKEN=\"\$(openssl rand -hex 24)\"  then re-run."
 else
     echo "🔐 Auth token set — /chat requires Authorization: Bearer <token>"
 fi
@@ -124,7 +124,7 @@ done
 echo ""
 if [[ -n "$url" ]]; then
     echo "🌐 FRONTEND URL: $url"
-    echo "   Chat: POST $url/chat   (send Authorization: Bearer \$MINDLIFT_API_TOKEN if set)"
+    echo "   Chat: POST $url/chat   (send Authorization: Bearer \$EMOVEE_API_TOKEN if set)"
 else
     echo "⌛ URL not ready yet. Watch:  grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' logs/orchestrator.log"
 fi

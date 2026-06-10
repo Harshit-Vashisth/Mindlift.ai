@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-run_local_stub.py — run the MindLift backend locally with NO GPU / NO model.
+run_local_stub.py — run the Emovee backend locally with NO GPU / NO model.
 
 Use this to test the token quota + CBT 12-session logic on your own machine
 without loading Qwen-7B. It swaps the heavy pipeline for a stub that returns a
@@ -19,8 +19,8 @@ import sys
 from datetime import datetime
 
 # Open auth + tiny balance so you can SEE the "out of tokens" block quickly.
-os.environ.setdefault("MINDLIFT_API_TOKEN", "")      # "" = auth gate disabled
-os.environ.setdefault("MINDLIFT_DAILY_TOKENS", "5")  # run out after 5 messages
+os.environ.setdefault("EMOVEE_API_TOKEN", "")      # "" = auth gate disabled
+os.environ.setdefault("EMOVEE_DAILY_TOKENS", "5")  # run out after 5 messages
 
 # Make the import work whether launched as `python cloudflare_api/run_local_stub.py`
 # or `python -m cloudflare_api.run_local_stub` from the repo root.
@@ -56,8 +56,8 @@ m.get_pipe = lambda: _StubPipe()
 
 if __name__ == "__main__":
     import uvicorn
-    print("\n[STUB] MindLift LOCAL STUB on http://127.0.0.1:8000")
+    print("\n[STUB] Emovee LOCAL STUB on http://127.0.0.1:8000")
     print("   Point the frontend Backend URL at it. Token box: anything.")
-    print("   Daily tokens =", os.environ["MINDLIFT_DAILY_TOKENS"],
+    print("   Daily tokens =", os.environ["EMOVEE_DAILY_TOKENS"],
           "(send that many messages to hit the 402 block).\n")
     uvicorn.run(m.app, host="127.0.0.1", port=8000, log_level="info")

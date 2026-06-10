@@ -11,7 +11,7 @@ export interface SessionMemory {
   updatedAt: number;
 }
 
-const KEY = "mindlift_memory_";
+const KEY = "emovee_memory_";
 
 function currentUserId(): string {
   try {

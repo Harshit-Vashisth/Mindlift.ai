@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     chromadb_path: str = os.getenv('CHROMADB_PATH', './data/chromadb')
 
     # Application
-    app_name: str = "MindLift.ai"
+    app_name: str = "Emovee AI"
     app_version: str = "0.1.0"
     debug: bool = os.getenv('DEBUG', 'False').lower() == 'true'
 

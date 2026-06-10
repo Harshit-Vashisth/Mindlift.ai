@@ -97,7 +97,7 @@ export class MemStorage implements IStorage {
       id: sampleUserId,
       username: "demo",
       password: "demo123", // In production, this should be hashed
-      email: "demo@mindlift.ai",
+      email: "demo@emovee.ai",
       firstName: "Demo",
       lastName: "User",
       isLoggedIn: "false",
@@ -113,7 +113,7 @@ export class MemStorage implements IStorage {
       id: harshitUserId,
       username: "harshit",
       password: "12345678", // In production, this should be hashed
-      email: "harshit@mindlift.ai",
+      email: "harshit@emovee.ai",
       firstName: "Harshit",
       lastName: "User",
       isLoggedIn: "false",

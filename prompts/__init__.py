@@ -1,5 +1,5 @@
 """
-Groq fallback prompts for MindLift.
+Groq fallback prompts for Emovee.
 
 When the local GPU models (PHQ-8 detection + empathy + RoBERTa) are not available, the app can fall
 back to a Groq-hosted LLM that does the same two jobs using these two prompts:

@@ -10,7 +10,7 @@ export function Logo({ className = "w-20 h-20", onClick }: LogoProps) {
     <div className={`${className} relative ${onClick ? 'cursor-pointer hover:scale-105 transition-transform' : ''}`}>
       <img 
         src={logoImage} 
-        alt="MindLift AI Logo" 
+        alt="Emovee AI Logo" 
         className="w-full h-full object-contain"
       />
     </div>

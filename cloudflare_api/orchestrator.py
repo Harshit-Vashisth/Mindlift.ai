@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-orchestrator.py — MindLift pipeline glue (the endpoint the frontend calls).
+orchestrator.py — Emovee pipeline glue (the endpoint the frontend calls).
 
 Implements the full requested workflow in one public endpoint:
 
@@ -55,10 +55,10 @@ PORT = int(os.getenv("ORCH_PORT", "8080"))
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "180"))
 ENABLE_TUNNEL = os.getenv("ENABLE_TUNNEL", "true").lower() == "true"
 # Security
-API_TOKEN = os.getenv("MINDLIFT_API_TOKEN", "")            # bearer token; empty = open
+API_TOKEN = os.getenv("EMOVEE_API_TOKEN", "")            # bearer token; empty = open
 RATE_LIMIT_PER_MIN = int(os.getenv("RATE_LIMIT_PER_MIN", "30"))   # per IP; 0 disables
 ALLOWED_ORIGINS = [o.strip() for o in
-                   os.getenv("MINDLIFT_ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+                   os.getenv("EMOVEE_ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 
 # ============================================================================
 # PIPELINE
@@ -117,7 +117,7 @@ def run_pipeline(user_message: str,
 # FASTAPI
 # ============================================================================
 
-app = FastAPI(title="MindLift Orchestrator API", version="1.0.0")
+app = FastAPI(title="Emovee Orchestrator API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_credentials=True,
     allow_methods=["*"], allow_headers=["*"])
@@ -171,7 +171,7 @@ class ChatRequest(BaseModel):
 @app.get("/")
 async def root():
     return {
-        "service": "MindLift Orchestrator",
+        "service": "Emovee Orchestrator",
         "flow": "user -> main model -> empathy model -> frontend",
         "main_model_url": MAIN_MODEL_URL,
         "empathy_model_url": EMPATHY_MODEL_URL,
@@ -224,7 +224,7 @@ async def chat(req: ChatRequest):
 
 def main():
     print("\n" + "=" * 70)
-    print("🚀 MindLift Orchestrator")
+    print("🚀 Emovee Orchestrator")
     print("=" * 70)
     print(f"🔗 Main model   : {MAIN_MODEL_URL}")
     print(f"🔗 Empathy model: {EMPATHY_MODEL_URL}")

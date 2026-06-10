@@ -133,7 +133,7 @@ export async function callExternalQAAPI(
   conversationHistory: ConversationContext[] = [],
   userId?: string
 ): Promise<APIResponse> {
-  // Point at the MindLift cloudflare backend (orchestrator). Override via
+  // Point at the Emovee cloudflare backend (orchestrator). Override via
   // .env: VITE_API_BASE_URL / VITE_API_TOKEN (so the tunnel URL can change
   // without editing code).
   const API_BASE_URL = (import.meta as any).env?.VITE_API_BASE_URL
@@ -172,7 +172,7 @@ export async function callExternalQAAPI(
       sessionPhase = 'end';
     }
 
-    // The MindLift orchestrator expects { user_message, history:[{role,content}] }.
+    // The Emovee orchestrator expects { user_message, history:[{role,content}] }.
     // conversationHistory is already in that shape (ConversationContext).
     void chatHistory; void sessionPhase; // kept for logging compat
 

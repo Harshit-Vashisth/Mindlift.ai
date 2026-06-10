@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-tunnel.py — shared, cross-platform Cloudflare Tunnel helper for the MindLift
+tunnel.py — shared, cross-platform Cloudflare Tunnel helper for the Emovee
 pipeline servers (main model, empathy model, orchestrator).
 
 A single `CloudflareTunnel` instance:

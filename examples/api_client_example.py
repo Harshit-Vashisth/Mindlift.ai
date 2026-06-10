@@ -1,6 +1,6 @@
 # examples/api_client_example.py
 """
-Example REST API Client for MindLift.ai
+Example REST API Client for Emovee AI
 
 Demonstrates how to interact with the Mental Health Assessment API
 """
@@ -9,8 +9,8 @@ import asyncio
 from typing import Dict, Optional
 
 
-class MindLiftClient:
-    """Client for MindLift.ai API"""
+class EmoveeClient:
+    """Client for Emovee AI API"""
 
     def __init__(self, base_url: str = "http://localhost:8000"):
         self.base_url = base_url
@@ -85,10 +85,10 @@ async def demo_conversation():
     """Demonstrate a complete conversation flow"""
 
     print("=" * 70)
-    print("MINDLIFT.AI API CLIENT DEMO")
+    print("EMOVEE AI API CLIENT DEMO")
     print("=" * 70)
 
-    client = MindLiftClient()
+    client = EmoveeClient()
 
     try:
         # 1. Health Check

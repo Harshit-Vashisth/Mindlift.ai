@@ -247,7 +247,7 @@ export function Chat({ onNavigateHome, onNavigateSavedDocuments, onSelectCounsel
   // Expose the active conversation so mood tracking can group points by chat.
   useEffect(() => {
     if (currentConversationId) {
-      localStorage.setItem('mindlift_active_conv', JSON.stringify({
+      localStorage.setItem('emovee_active_conv', JSON.stringify({
         id: currentConversationId,
         title: currentConversationTitle || 'Conversation',
       }));
@@ -255,7 +255,7 @@ export function Chat({ onNavigateHome, onNavigateSavedDocuments, onSelectCounsel
   }, [currentConversationId, currentConversationTitle]);
 
   const phrases = [
-    "Ask MindLift AI...",
+    "Ask Anya...",
     "How are you feeling today?",
     "I am here to support you..."
   ];
@@ -1165,7 +1165,7 @@ export function Chat({ onNavigateHome, onNavigateSavedDocuments, onSelectCounsel
         </button>
         
         <h1 className="text-lg font-semibold">
-          <span className="gradient-text">MindLift AI</span>
+          <span className="gradient-text">Emovee AI</span>
         </h1>
         
         <button 
@@ -1280,7 +1280,7 @@ export function Chat({ onNavigateHome, onNavigateSavedDocuments, onSelectCounsel
               <div className="ai-bubble rounded-xl p-4 w-full">
                 <div className="flex items-center gap-2 mb-3">
                   <Logo className="w-6 h-6" />
-                  <span className="text-xs text-muted-foreground font-medium">MindLift AI</span>
+                  <span className="text-xs text-muted-foreground font-medium">Anya</span>
                 </div>
                 <div className={`text-sm leading-relaxed ${message.content.includes('...') && (message.content.includes('🔍') || message.content.includes('📚') || message.content.includes('⚖️') || message.content.includes('🧠') || message.content.includes('🤖') || message.content.includes('✨')) ? 'searching-dots' : ''}`} data-testid={`text-message-${message.id}`}>
                   {message.content.includes('...') && (message.content.includes('🔍') || message.content.includes('📚') || message.content.includes('⚖️') || message.content.includes('🧠') || message.content.includes('🤖') || message.content.includes('✨')) ? (
@@ -1420,7 +1420,7 @@ export function Chat({ onNavigateHome, onNavigateSavedDocuments, onSelectCounsel
         {/* Disclaimer */}
         <div className="text-center px-4 pb-2">
           <p className="text-xs text-muted-foreground">
-            MindLift AI can make mistakes. <a href="#" className="underline hover:text-foreground">Check important info</a>
+            Emovee AI can make mistakes. <a href="#" className="underline hover:text-foreground">Check important info</a>
           </p>
         </div>
       </div>

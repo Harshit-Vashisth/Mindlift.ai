@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-empathy_model_server.py — MindLift EMPATHY model (pipeline stage 2).
+empathy_model_server.py — Emovee EMPATHY model (pipeline stage 2).
 
 Takes the message produced by the main model and makes it empathic before it
 reaches the frontend.
@@ -312,7 +312,7 @@ class EmpathyModel:
 # FASTAPI
 # ============================================================================
 
-app = FastAPI(title="MindLift Empathy Model API", version="1.0.0")
+app = FastAPI(title="Emovee Empathy Model API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_credentials=True,
     allow_methods=["*"], allow_headers=["*"])
@@ -337,7 +337,7 @@ class EmpathizeRequest(BaseModel):
 @app.get("/")
 async def root():
     return {
-        "service": "MindLift Empathy Model",
+        "service": "Emovee Empathy Model",
         "pipeline_stage": "2 — rewrites the main model's reply until empathic",
         "max_retries": MAX_RETRIES,
         "endpoints": {"empathize": "POST /empathize", "health": "GET /api/health",
@@ -385,7 +385,7 @@ async def load():
 
 def main():
     print("\n" + "=" * 70)
-    print("🚀 MindLift EMPATHY model server")
+    print("🚀 Emovee EMPATHY model server")
     print("=" * 70)
     print(f"📁 RoBERTa  : {resolve_roberta_dir() or '(none found)'}")
     print(f"📁 Rewriter : {resolve_llm_dir() or ('Gemini' if GEMINI_API_KEY else '(none)')}")
