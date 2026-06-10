@@ -81,24 +81,33 @@ async function callGroq(userMessage: string, history: ChatTurn[]): Promise<GroqR
     { role: 'user', content: userMessage },
   ];
 
+  // `reasoning_effort` is ONLY valid for Groq reasoning models (qwen3, deepseek,
+  // gpt-oss). Sending it to a plain instruct model (e.g. llama-3.3-70b-versatile)
+  // returns 400 Bad Request, which would fail EVERY message. So only include it
+  // for reasoning models. We use "default" (reasoning ON) for higher-quality
+  // replies; the <think> block it emits is stripped below before JSON parsing.
+  // NOTE: reasoning consumes tokens, so the budget must be large enough to fit
+  // BOTH the thinking and the JSON answer — otherwise the reply comes back empty
+  // (which would trigger the client's canned fallback). Hence 4096, not 1024.
+  const isReasoningModel = /qwen|deepseek|gpt-oss|r1/i.test(GROQ_MODEL);
+  const body: Record<string, unknown> = {
+    model: GROQ_MODEL,
+    messages,
+    temperature: 0.6,
+    max_completion_tokens: 4096,
+    top_p: 0.95,
+    response_format: { type: 'json_object' },
+    stream: false,
+  };
+  if (isReasoningModel) body.reasoning_effort = 'default';
+
   const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
-    body: JSON.stringify({
-      model: GROQ_MODEL,
-      messages,
-      temperature: 0.6,
-      max_completion_tokens: 1024,
-      top_p: 0.95,
-      // Disable qwen3 reasoning: we need clean JSON, fewer tokens (rate limits),
-      // and no chain-of-thought leaking into the structured output.
-      reasoning_effort: 'none',
-      response_format: { type: 'json_object' },
-      stream: false,
-    }),
+    body: JSON.stringify(body),
   });
 
   if (!resp.ok) {
